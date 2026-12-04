@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aufmarsch 1914</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a historical strategy game, sober and dense like a staff office
+   IDEA the General Staff's map table: a strategic railway map, a mobilization timetable, ministry files
+   PICTURE the railway map of the Empire, projects drawn in red, plus the timetable race bar beneath it
+   COLOUR white map paper, Prussian blue band, imperial red for rail and danger, field grey support
+   TYPE UnifrakturMaguntia for the title only, Source Serif 4 text, Courier Prime for timetable figures
+   LAYOUT laptop: map + timetable left, tabbed files right, dispatches below; phone: stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e131a);--ink:light-dark(#14181f,#e7e5de);--mute:light-dark(#5d6168,#a3a7ad);
+--rule:light-dark(#d9d9d4,#2a313b);--panel:light-dark(#f7f7f4,#151c25);
+--blue:light-dark(#18304f,#0b1a2e);--blue2:light-dark(#2c4f7c,#7fa3d1);
+--red:light-dark(#c8102e,#ff5a6e);--grey:light-dark(#6b705c,#9ca08a);
+--land:light-dark(#fbfaf5,#1b2430);--foreign:light-dark(#e9e7df,#121821);--sea:light-dark(#cfdde3,#0b2230);
+--good:light-dark(#2f6b3a,#7fcf8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Serif 4",Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.num{font-family:"Courier Prime",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+header{background:var(--blue);color:#fff;padding:14px max(3vw,16px)}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;max-width:1400px;margin:0 auto}
+h1{font:400 clamp(32px,4vw,46px)/1 "UnifrakturMaguntia",serif;margin:0;letter-spacing:0}
+.sub{font-size:14px;opacity:.85}
+.date{margin-left:auto;text-align:right}
+.date b{display:block;font-size:22px;line-height:1.1}
+.btn{border:1px solid var(--rule);background:var(--bg);border-radius:4px;padding:8px 14px;min-height:44px}
+.btn:hover:not(:disabled){border-color:var(--blue2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px}
+header .btn{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
+header .btn.red{background:#c8102e;border-color:#c8102e}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--rule);border-bottom:1px solid var(--rule)}
+.stat{background:var(--bg);padding:8px 14px}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stat .num{font-size:20px;font-weight:700}
+.pips{display:inline-flex;gap:5px;vertical-align:middle}
+.pip{width:15px;height:15px;border:2px solid var(--blue2);border-radius:50%}
+.pip.on{background:var(--blue2)}
+.meter{height:6px;background:var(--rule);border-radius:3px;margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue2)}
+.meter.hot i{background:var(--red)}
+main{max-width:1400px;margin:0 auto;padding:16px max(2vw,16px) 40px;display:grid;gap:18px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.mapbox{border:1px solid var(--rule);background:var(--sea);border-radius:4px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox text{font-family:"Source Serif 4",serif;paint-order:stroke;stroke:var(--land);stroke-width:5px;fill:var(--ink)}
+.mapbox .fl{fill:var(--mute);font-style:italic;letter-spacing:.06em;stroke:var(--foreign)}
+.proj{cursor:pointer}
+.proj .hit{stroke:transparent;stroke-width:26;fill:none}
+.proj:hover .vis{stroke-width:9}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.building{animation:dash 1.4s linear infinite}
+@media(prefers-reduced-motion:reduce){.building{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:8px 2px 0}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid var(--red);vertical-align:middle;margin-right:6px}
+.legend i.d{border-top-style:dashed;opacity:.6}
+.legend i.b{border-top:3px solid var(--grey)}
+h2{font-size:20px;margin:0 0 8px;line-height:1.2}
+h3{font-size:16px;margin:14px 0 6px}
+.race{margin-top:16px;border:1px solid var(--rule);border-radius:4px;padding:12px 14px;background:var(--panel)}
+.track{position:relative;height:34px;background:var(--bg);border:1px solid var(--rule);margin:30px 0 26px}
+.seg{position:absolute;top:0;bottom:0}
+.mk{position:absolute;top:-8px;bottom:-8px;border-left:2px solid var(--red)}
+.mk span{position:absolute;white-space:nowrap;font-size:13px;color:var(--red);font-weight:600}
+.mk.top span{bottom:100%;transform:translateX(-50%)}
+.mk.bot span{top:100%;transform:translateX(-50%)}
+.ticks{position:relative;height:16px;font-size:12px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
+.keys i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px}
+.verdict{font-size:15px;margin:8px 0 0}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--blue)}
+.tab{border:0;background:transparent;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.pane{padding:12px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.row .meta{font-size:13px;color:var(--mute)}
+.row.flash{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--rule);margin-left:6px;vertical-align:1px}
+.tag.done{border-color:var(--good);color:var(--good)}
+.tag.build{border-color:var(--red);color:var(--red)}
+.plan{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;margin-bottom:10px}
+.plan .meter{height:9px}
+.seatbar{display:flex;height:26px;border-radius:3px;overflow:hidden;margin:6px 0 2px}
+.seatbar div{height:100%}
+.tally{position:relative;height:22px;background:var(--rule);border-radius:3px;margin:8px 0}
+.tally i{position:absolute;left:0;top:0;bottom:0;background:var(--good)}
+.tally b{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.opt{border:1px solid var(--rule);background:var(--bg);border-radius:4px;padding:6px 10px;min-height:40px;font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 14%,var(--bg));font-weight:600}
+.log{grid-column:1/-1;border-top:2px solid var(--blue);padding-top:10px}
+.log ol{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+.log li{padding:5px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px}
+.log li span:first-child{color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(8,14,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov[hidden]{display:none}
+.card{background:var(--bg);max-width:640px;width:100%;max-height:calc(100% - 8px);overflow:auto;border-radius:6px;border-top:8px solid var(--blue);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.card .in{padding:20px 24px 22px}
+.card .when{color:var(--red);font-weight:700;font-size:14px}
+.card h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:4px 0 12px;text-wrap:balance}
+.card p{margin:0 0 10px}
+.card.big h2{font-family:"UnifrakturMaguntia",serif;font-weight:400;font-size:clamp(34px,5vw,50px)}
+.ch{display:grid;gap:8px;margin-top:16px}
+.ch button{text-align:left;border:1px solid var(--rule);border-left:4px solid var(--blue2);background:var(--panel);padding:10px 14px;border-radius:4px;min-height:44px}
+.ch button:hover{border-left-color:var(--red)}
+.ch small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+table.res{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 12px}
+.res td{padding:5px 4px;border-bottom:1px solid var(--rule)}
+.res td:last-child{text-align:right}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--rule);padding-left:10px}
+.grade{font-size:15px;font-weight:700;color:var(--red)}
+@media(max-width:600px){.date{margin-left:0;text-align:left}.log li{grid-template-columns:minmax(0,1fr)}.card .in{padding:16px}.track{margin-top:44px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1>Aufmarsch</h1><div class="sub">The Great General Staff, Berlin, 1910–1914</div></div>
+    <div class="date"><span class="sub">Season</span><b id="date">Spring 1910</b></div>
+    <button class="btn" id="newBtn">New game</button>
+    <button class="btn red" id="endBtn">End season</button>
+  </div>
+</header>
+<div class="stats" id="stats"></div>
+<main>
+  <section>
+    <div class="mapbox" id="map"></div>
+    <div class="legend"><span><i></i>Strategic line completed</span><span><i class="d"></i>Proposed project (click)</span><span><i class="b"></i>Existing main lines</span></div>
+    <div class="race" id="race"></div>
+  </section>
+  <section>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="pane" id="pane"></div>
+  </section>
+  <section class="log"><h2>Dispatches</h2><ol id="log"></ol></section>
+</main>
+<div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const SEASONS=['Spring','Summer','Autumn','Winter'];
+const LAST_TURN=16;
+const P=(lon,lat)=>[Math.round((lon-4.6)*58),Math.round((55.9-lat)*88)];
+const C={Berlin:[13.40,52.52],Hamburg:[9.99,53.55],Hannover:[9.73,52.37],'Köln':[6.96,50.94],Aachen:[6.08,50.78],'Düsseldorf':[6.78,51.23],Koblenz:[7.60,50.36],Remagen:[7.23,50.58],Gerolstein:[6.66,50.22],Trier:[6.64,49.75],'St. Vith':[6.13,50.28],Metz:[6.18,49.12],'Saarbrücken':[7.00,49.23],Strassburg:[7.75,48.58],Mainz:[8.27,50.00],Frankfurt:[8.68,50.11],Kassel:[9.48,51.31],Leipzig:[12.37,51.34],'München':[11.58,48.14],Breslau:[17.04,51.11],Posen:[16.93,52.41],Thorn:[18.60,53.01],Danzig:[18.65,54.35],'Königsberg':[20.50,54.71],Allenstein:[20.48,53.78],Insterburg:[21.80,54.63]};
+const LABEL=['Berlin','Hamburg','Hannover','Köln','Aachen','Koblenz','Trier','Metz','Strassburg','Frankfurt','Leipzig','München','Breslau','Posen','Thorn','Danzig','Königsberg','Allenstein','Insterburg','Saarbrücken','St. Vith'];
+const BASE=[['Köln','Düsseldorf'],['Köln','Aachen'],['Köln','Koblenz'],['Koblenz','Mainz'],['Mainz','Frankfurt'],['Frankfurt','Kassel'],['Kassel','Hannover'],['Hannover','Hamburg'],['Hannover','Berlin'],['Berlin','Hamburg'],['Berlin','Leipzig'],['Leipzig','Frankfurt'],['Leipzig','München'],['Frankfurt','München'],['Mainz','Saarbrücken'],['Saarbrücken','Metz'],['Metz','Strassburg'],['Strassburg','Mainz'],['Trier','Metz'],['Koblenz','Trier'],['Berlin','Posen'],['Posen','Thorn'],['Thorn','Danzig'],['Danzig','Königsberg'],['Königsberg','Insterburg'],['Berlin','Breslau'],['Breslau','Posen'],['Thorn','Allenstein'],['Allenstein','Königsberg'],['Düsseldorf','Hannover'],['Berlin','Danzig']];
+const PROJ=[
+ {id:'hz',name:'Hohenzollern Bridge, Cologne',path:['Köln'],cost:28,time:3,w:1,e:0,d:'Four tracks over the Rhine at Cologne, the bottleneck for every train of the right wing.'},
+ {id:'eifel',name:'Eifel strategic lines',path:['Köln','Gerolstein','Trier'],cost:40,time:4,w:1,e:0,d:'Lines through empty hill country that only make sense as a way to the Belgian frontier.'},
+ {id:'venn',name:'Aachen–St. Vith frontier line',path:['Aachen','St. Vith'],cost:30,time:3,w:.5,e:0,d:'Long detraining platforms beside the Belgian border. Also speeds the advance on Liège.'},
+ {id:'rhine',name:'Rhine bridge at Remagen & Ahr line',path:['Remagen','Gerolstein'],cost:46,time:4,w:1,e:0,d:'A second Rhine crossing south of Cologne, feeding the Eifel.'},
+ {id:'lorr',name:'Lorraine detraining ramps',path:['Saarbrücken','Metz'],cost:24,time:2,w:.5,e:0,d:'Ramps and sidings behind the Metz–Strasbourg front. They strengthen the left wing against a French offensive.'},
+ {id:'trunk',name:'Berlin–Hanover–Cologne quadruple track',path:['Berlin','Hannover','Düsseldorf','Köln'],cost:60,time:5,w:1,e:.5,d:'The great east–west artery. Expensive, but it moves corps either way.'},
+ {id:'vist',name:'Vistula bridges at Thorn & Dirschau',path:['Thorn','Danzig'],cost:38,time:3,e:1,w:0,d:'More crossings of the Vistula so East Prussia can be reinforced quickly.'},
+ {id:'eprus',name:'East Prussian lateral lines',path:['Allenstein','Insterburg'],cost:34,time:3,e:1,w:0,d:'Lateral lines that let the 8th Army switch between threats. Makes East Prussia easier to hold.'},
+ {id:'sil',name:'Breslau–Posen–Thorn double track',path:['Breslau','Posen','Thorn'],cost:40,time:4,e:1,w:0,d:'Doubles the north–south line along the Russian frontier.'},
+ {id:'lat',name:'Leipzig–Breslau lateral',path:['Leipzig','Breslau'],cost:44,time:4,w:.5,e:.5,d:'Shifts troops between fronts without passing through Berlin.'},
+ {id:'stock',name:'Rolling-stock reserve',path:[],cost:30,time:2,w:.5,e:.5,d:'11,000 extra wagons held for mobilization. Nothing to see on the map, but every timetable runs smoother.'}
+];
+const PARTIES=[{id:'K',n:'Conservatives',c:'#22324a'},{id:'R',n:'Free Conservatives',c:'#5b7896'},{id:'N',n:'National Liberals',c:'#c48a1c'},{id:'Z',n:'Centre',c:'#77736b'},{id:'F',n:'Progressives',c:'#e0b830'},{id:'S',n:'Social Democrats',c:'#c8102e'},{id:'O',n:'Poles, Alsatians & others',c:'#a9a596'}];
+const SEATS07={K:60,R:24,N:54,Z:105,F:49,S:43,O:62},SEATS12={K:43,R:14,N:45,Z:91,F:42,S:110,O:52};
+const SIZES={small:{n:'Small (+3 divisions)',d:3,inc:2,m:0},medium:{n:'Medium (+6 divisions)',d:6,inc:3,m:-8},large:{n:'Large (+10 divisions)',d:10,inc:5,m:-18}};
+const FUNDS={cons:{n:'Consumption taxes',m:{K:8,R:5,N:0,Z:2,F:-12,S:-20,O:-5}},prop:{n:'Property levy',m:{K:-15,R:-8,N:6,Z:4,F:14,S:15,O:5}},inh:{n:'Inheritance tax',m:{K:-30,R:-15,N:10,Z:-12,F:16,S:15,O:0}}};
+const OUT=[[7.2,53.3],[7.05,52.65],[6.7,52.45],[7.05,52.25],[6.75,51.95],[6.15,51.85],[5.95,51.75],[6.2,51.45],[6.05,51.1],[5.98,50.78],[6.25,50.6],[6.0,50.35],[6.15,50.1],[6.4,49.8],[6.37,49.47],[5.95,49.45],[5.98,49.1],[6.6,48.8],[7.05,48.55],[7.1,48.1],[7.0,47.6],[7.6,47.58],[8.6,47.7],[9.6,47.55],[10.2,47.35],[11.0,47.45],[12.2,47.65],[13.0,47.5],[12.85,48.1],[13.8,48.65],[12.5,49.4],[12.1,50.25],[13.0,50.5],[14.3,50.9],[15.0,51.0],[15.4,50.8],[16.3,50.65],[16.6,50.2],[17.6,50.25],[18.1,49.98],[18.85,50.15],[19.25,50.35],[18.9,50.95],[18.2,51.3],[17.95,51.75],[17.55,52.35],[18.3,52.55],[18.9,52.75],[19.4,53.1],[20.2,53.15],[21.2,53.35],[22.0,53.45],[22.8,54.1],[22.75,54.4],[22.6,54.9],[21.6,55.2],[21.25,55.75],[21.0,55.3],[20.5,54.95],[19.9,54.95],[19.6,54.45],[18.8,54.38],[18.45,54.75],[17.5,54.8],[16.4,54.55],[15.0,54.15],[14.2,53.95],[13.6,54.5],[13.15,54.35],[12.4,54.3],[11.2,53.95],[11.0,54.35],[10.2,54.4],[10.0,54.7],[9.7,55.1],[9.75,55.45],[8.65,55.45],[8.6,54.9],[8.85,54.4],[8.9,53.95],[8.3,53.55],[7.2,53.3]];
+const NSEA=[[4.6,53.6],[4.6,55.9],[8.1,55.9],[8.65,55.45],[8.6,54.9],[8.85,54.4],[8.9,53.95],[8.3,53.55],[7.2,53.3],[6.5,53.45],[5.0,53.35]];
+const BSEA=[[10.6,55.9],[21.1,55.9],[21.25,55.75],[21.0,55.3],[20.5,54.95],[19.9,54.95],[19.6,54.45],[18.8,54.38],[18.45,54.75],[17.5,54.8],[16.4,54.55],[15.0,54.15],[14.2,53.95],[13.6,54.5],[13.15,54.35],[12.4,54.3],[11.2,53.95],[11.0,54.35],[10.2,54.4],[10.0,54.7],[10.6,55.3]];
+
+/* ---------- state ---------- */
+let S=null,tab='rail',flashId=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const dateOf=t=>{const y=1910+Math.floor(t/4),s=t%4;return s===3?`Winter ${y}–${String(y+1).slice(2)}`:`${SEASONS[s]} ${y}`};
+function newGame(){return{v:1,turn:0,sp:3,credits:40,income:12,standing:55,tension:30,naval:50,divs:72,frDivs:66,ruDays:30,planW:45,planE:35,eastDropped:false,nl:false,liege:0,railCap:2,timetable:0,rail:{},sup:{K:72,R:70,N:58,Z:52,F:32,S:5,O:22},seats:{...SEATS07},billYear:false,navyYear:false,navyBonus:0,armsRace:0,intel:0,nF:ri(-4,4),nR:ri(-3,3),restraint:0,flags:{},log:[],queue:['intro'],phase:'play',result:null,draft:{size:'small',fund:'cons'}}}
+const done=id=>S.rail[id]&&S.rail[id].left===0;
+const building=()=>PROJ.filter(p=>S.rail[p.id]&&S.rail[p.id].left>0);
+const westDays=()=>Math.max(11,17-PROJ.reduce((a,p)=>a+(done(p.id)?p.w:0),0)-S.timetable*.25);
+const eastDays=()=>Math.max(12,20-PROJ.reduce((a,p)=>a+(done(p.id)?p.e:0),0)-S.timetable*.25);
+const frShown=()=>S.intel>0?S.frDivs:S.frDivs+S.nF;
+const ruShown=()=>S.intel>0?S.ruDays:S.ruDays+S.nR;
+function log(t){S.log.unshift([dateOf(S.turn),t]);S.log.length=Math.min(S.log.length,80)}
+
+function sim(est){
+  const fr=est?frShown():S.frDivs,ru=est?ruShown():S.ruDays,wd=westDays();
+  let ld=[5,3,1][S.liege];if(S.nl)ld=Math.max(1,ld-2);if(done('venn'))ld=Math.max(.5,ld-1);
+  const march=24-S.planW/20,tParis=wd+ld+march,deadline=ru+20;
+  const ukIn=(0.55+S.naval/200+(S.nl?.3:0))>=0.8;
+  const eastSec=(done('eprus')?1:0)+(done('vist')?1:0)+(eastDays()<=17?1:0);
+  const transfer=(ru-eastSec*2)<23;
+  const west=S.divs*(S.eastDropped?.9:.86)-(transfer?4:0);
+  const allied=fr+6+(ukIn?6:0)+(S.nl?6:0);
+  const sf=west/allied;
+  const score=(deadline-tParis)*2+(sf-1)*50+(S.flags.leftWing?-2:0)+(done('lorr')?1:0);
+  const escore=(ru+4-eastDays())*2+S.planE/5+eastSec*2+(done('lorr')?4:-2)+(S.flags.leftWing?4:0)-6;
+  return{fr,ru,wd,ld,march,tParis,deadline,ukIn,transfer,west,allied,sf,score,escore,eastSec};
+}
+
+/* ---------- events ---------- */
+const EV={
+intro:{when:'Spring 1910 · Königsplatz, Berlin',title:'The memorandum in the safe',text:[
+ 'You are Helmuth von Moltke, Chief of the Great General Staff since 1906. In your safe lies Count Schlieffen\'s memorandum of 1905: knock France out in six weeks by marching through Belgium, then turn east before Russia\'s slow armies arrive.',
+ 'Everything depends on time. Every hour saved on the railways, every division the Reichstag pays for, every corps you can trust to arrive on schedule. Paris and Petersburg are counting days too.',
+ 'Each season you have three units of staff work. Spend them on railways, war plans, Reichstag lobbying and the Kaiser\'s favour. In the summer of 1914, the plan you built will be put into action.'],
+ ch:[{l:'Open the files',s:'Begin in Spring 1910',fx:()=>{}}]},
+schlieffen:{when:'Summer 1910',title:'Schlieffen writes from retirement',text:['The old Count, now 77, still sends memoranda. Keep the right wing strong, he urges. Let the French push into Lorraine if they like. The decision is in Belgium.','Your army commanders in Alsace object. Abandoning German soil to the French would be unbearable for the Kaiser.']
+ ,ch:[{l:'Mass the right wing as Schlieffen demands',s:'Western plan +8',fx:()=>{S.planW+=8}},{l:'Keep real strength in Lorraine',s:'Western plan +4 · safer against a French offensive, slower in Belgium',fx:()=>{S.planW+=4;S.flags.leftWing=true}}]},
+potsdam:{when:'November 1910',title:'The Tsar visits Potsdam',text:['Wilhelm and Nicholas meet at Potsdam and agree on Persia and the Baghdad railway. For a moment the air in Europe clears.'],ch:[{l:'Noted',s:'Tension −5',fx:()=>{S.tension-=5}}]},
+quinq:{when:'Winter 1910–11',title:'The five-year army law expires',text:['The army law of 1905 must be renewed. War Minister von Heeringen wants only a modest bill: more soldiers mean more officers from outside the trusted nobility, and more money the Reichstag must vote.','A bill may be introduced in the winter or spring session (Reichstag tab).'],ch:[{l:'Prepare a bill',s:'Centre Party +4 support',fx:()=>{S.sup.Z+=4}}]},
+agadir:{when:'July 1911',title:'The Panther at Agadir',text:['The gunboat Panther has anchored off Morocco to squeeze France for compensation. In London, Lloyd George warns that Britain will stand with France. The Kaiser asks you, quietly, whether the army is ready.'],
+ ch:[{l:'"Not yet, Majesty"',s:'Kaiser\'s favour −6 · tension +4',fx:()=>{S.standing-=6;S.tension+=4;S.naval+=8}},{l:'Prepare quiet mobilization measures',s:'Kaiser\'s favour +5 · tension +10 · Western plan +5',fx:()=>{S.standing+=5;S.tension+=10;S.planW+=5;S.naval+=8}}]},
+congo:{when:'November 1911',title:'A strip of the Congo',text:['The crisis ends with Germany taking a few swamps in the Congo in exchange for French Morocco. Nationalists howl humiliation. General Keim founds the Wehrverein to campaign for a bigger army.'],ch:[{l:'Use the anger',s:'Right-wing parties +8 · Centre +4',fx:()=>{S.sup.K+=8;S.sup.R+=8;S.sup.N+=8;S.sup.Z+=4}}]},
+election:{when:'January 1912',title:'The red Reichstag',text:['The election is a shock. The Social Democrats win 110 seats and become the largest party. The old patriotic majority is gone. Any future army bill will need the Progressives, and they want the rich to pay.'],ch:[{l:'Noted',s:'New seat distribution',fx:()=>{S.seats={...SEATS12}}}]},
+haldane:{when:'February 1912',title:'Lord Haldane comes to Berlin',text:['Britain\'s War Minister offers to talk: a slower naval race in exchange for goodwill. Admiral Tirpitz wants a new Naval Law instead. Every dreadnought is money your army will not get.'],
+ ch:[{l:'Back a naval agreement',s:'Kaiser\'s favour −10 · naval race −15 · +3M credits a season',fx:()=>{S.standing-=10;S.naval-=15;S.income+=3}},{l:'Stay out of naval politics',s:'Naval race +5',fx:()=>{S.naval+=5}},{l:'Back Tirpitz\'s Naval Law',s:'Kaiser\'s favour +8 · naval race +12 · −2M credits a season',fx:()=>{S.standing+=8;S.naval+=12;S.income-=2}}]},
+groener:{when:'Summer 1912',title:'A new head for the Railway Section',text:['Lieutenant-Colonel Wilhelm Groener takes over the Railway Section. Württemberger, middle class, superb with timetables. He reorganizes the line commandants and drills the staff in moving whole armies.'],ch:[{l:'Give him room',s:'Rail capacity +1 · timetable drill +1',fx:()=>{S.railCap=Math.min(4,S.railCap+1);S.timetable=Math.min(4,S.timetable+1)}}]},
+balkan1:{when:'October 1912',title:'War in the Balkans',text:['Serbia, Bulgaria, Greece and Montenegro fall on the Ottoman Empire. Austria-Hungary watches Serbia double in size. Russia holds back conscripts due for release, a trial mobilization in all but name.','Conrad von Hötzendorf, your Austrian counterpart, asks what Germany will do.'],
+ ch:[{l:'Assure Conrad of German support',s:'Tension +14 · Kaiser\'s favour +3 · Russia mobilizes faster',fx:()=>{S.tension+=14;S.standing+=3;S.ruDays-=1}},{l:'Advise Vienna to keep calm',s:'Tension +7 · Kaiser\'s favour −3 · Russia mobilizes faster',fx:()=>{S.tension+=7;S.standing-=3;S.ruDays-=1}}]},
+warcouncil:{when:'8 December 1912',title:'The "war council"',text:['The Kaiser summons his admirals and generals to the Schloss. Britain has said it will not let France be crushed. Tirpitz says the fleet needs eighteen more months.','Everyone turns to you. Meanwhile Colonel Ludendorff, head of your Deployment Section, has drafted a demand for three new army corps.'],
+ ch:[{l:'"War, the sooner the better"',s:'Tension +10 · Kaiser\'s favour +6 · right parties +6',fx:()=>{S.tension+=10;S.standing+=6;S.sup.K+=6;S.sup.R+=6;S.sup.N+=6}},{l:'"Not war, a great army bill"',s:'Kaiser\'s favour +2 · all bourgeois parties +4',fx:()=>{S.standing+=2;['K','R','N','Z','F'].forEach(k=>S.sup[k]+=4)}},{l:'Counsel patience',s:'Tension −6 · Kaiser\'s favour −5',fx:()=>{S.tension-=6;S.standing-=5}}]},
+ost:{when:'April 1913',title:'One plan or two?',text:['Every year the staff writes two deployments: the great western plan, and Aufmarsch II Ost, which sends most of the army against Russia. Keeping both alive costs staff work, and the western plan grows ever more demanding.','Dropping the eastern plan would mean that any war, even one begun in the Balkans, starts with an attack on France through Belgium.'],
+ ch:()=>S.eastDropped?[{l:'Noted',s:'The eastern plan is already abandoned',fx:()=>{}}]:[{l:'Drop Aufmarsch II Ost',s:'Western plan +10 · it decays more slowly · no eastern option in a crisis',fx:()=>{S.eastDropped=true;S.planE=0;S.planW+=10}},{l:'Keep both plans alive',s:'Eastern plan +5',fx:()=>{S.planE+=5}}]},
+threeyear:{when:'August 1913',title:'France answers: the Three-Year Law',text:()=>[`France extends military service from two years to three, a direct answer to German army bills. Your bills since 1910 added ${S.armsRace} divisions. Paris responds in kind. Meanwhile the Balkan states fight again over the spoils.`],ch:[{l:'Noted',s:'',fx:()=>{const a=2+S.armsRace*.25;S.frDivs+=a;S.tension+=3;log(`French army grows by about ${a.toFixed(1)} divisions.`)}}]},
+zabern:{when:'November 1913',title:'The Zabern affair',text:['In the Alsatian town of Zabern, a young lieutenant insults the locals and soldiers arrest civilians without authority. The Reichstag passes a vote of no confidence in the Chancellor, 293 to 54. The army is asked whom it answers to.'],
+ ch:[{l:'Defend the army\'s honour',s:'Kaiser\'s favour +8 · Progressives, SPD, minorities −10 · Centre −6 · NL −4',fx:()=>{S.standing+=8;S.sup.F-=10;S.sup.S-=10;S.sup.O-=10;S.sup.Z-=6;S.sup.N-=4}},{l:'Accept the censure quietly',s:'Kaiser\'s favour −8 · Centre & Progressives +5 · NL +3',fx:()=>{S.standing-=8;S.sup.Z+=5;S.sup.F+=5;S.sup.N+=3}}]},
+liman:{when:'Winter 1913–14',title:'Liman von Sanders, and the Great Programme',text:['A German general takes command of the Ottoman corps at Constantinople. St Petersburg reacts furiously. Russia then announces its Great Programme: a 40% larger army by 1917, and French loans to build strategic railways toward the German frontier.','Your window is closing.'],ch:[{l:'Noted',s:'Tension +6 · Russia mobilizes faster',fx:()=>{const d=1.5+S.armsRace*.12;S.tension+=6;S.ruDays-=d;log(`Russian mobilization quickens by about ${d.toFixed(1)} days.`)}}]},
+karlsbad:{when:'May 1914',title:'Taking the waters at Karlsbad',text:['You meet Conrad at the spa. He asks how long Austria must hold Russia alone while Germany deals with France. Six weeks, you say. Then he asks whether waiting helps anyone.'],
+ ch:[{l:'"Every delay lessens our chances"',s:'Tension +6 · Kaiser\'s favour +3',fx:()=>{S.tension+=6;S.standing+=3}},{l:'"We can wait, for now"',s:'Tension −4',fx:()=>{S.tension-=4}}]},
+c1:{when:'28 June – 6 July 1914',title:'Sarajevo',text:['Archduke Franz Ferdinand and his wife are shot dead in Sarajevo. Vienna sends Count Hoyos to Berlin. The Kaiser promises Austria full support against Serbia, whatever comes. Most of the leadership then leaves on holiday to keep up appearances.'],
+ ch:[{l:'Urge Vienna to strike fast',s:'A quick fait accompli before Europe reacts · tension +6',fx:()=>{S.tension+=6}},{l:'Stay at Karlsbad and keep quiet',s:'No effect',fx:()=>{}},{l:'Warn the Kaiser: any war will be on two fronts',s:'Restraint +1 · Kaiser\'s favour −3',fx:()=>{S.restraint++;S.standing-=3}}]},
+c2:{when:'28 July 1914',title:'The Serbian reply',text:['Serbia accepts almost every demand in the Austrian ultimatum. The Kaiser reads it and writes that every reason for war is gone. He proposes that Austria simply occupy Belgrade as a pledge and negotiate: a "halt in Belgrade".','Austria declares war on Serbia the same day.'],
+ ch:[{l:'Back the Kaiser\'s "halt in Belgrade"',s:'Restraint +1',fx:()=>{S.restraint++}},{l:'Wire Conrad: mobilize against Russia at once',s:'Tension +10',fx:()=>{S.tension+=10}}]},
+c3:{when:'30–31 July 1914',title:'Russia mobilizes',text:()=>[`Russian red mobilization posters go up. The Russian army will take about ${S.ruDays.toFixed(1)} days to deploy. Each day of German delay is a day the Schlieffen timetable cannot get back.`,`You can demand the "state of imminent danger of war" now, or ask the Kaiser for 48 hours of diplomacy. (European tension stands at ${Math.round(S.tension)}; your restraint so far: ${S.restraint}.)`],
+ ch:[{l:'Demand immediate mobilization',s:'The timetable starts',fx:()=>{}},{l:'Hold for 48 hours',s:'Peace is possible only if you showed restraint earlier and tension is below 60',fx:()=>{if(S.restraint>=2&&S.tension<60){S.result={kind:'peace'};S.queue=[];}else{S.ruDays-=2;log('The 48 hours bought nothing; Russian trains keep rolling.');}}}]},
+c4:{when:'1 August 1914',title:'"Then we simply march east!"',text:['A telegram from Prince Lichnowsky in London: Britain might stay neutral, and might even keep France neutral, if Germany does not attack France. The Kaiser is delighted. He turns to you: deploy the whole army against Russia instead.'],
+ ch:()=>{const a=[];if(!S.eastDropped&&S.planE>=40)a.push({l:'"It can be done, Majesty."',s:`Switch to Aufmarsch II Ost (eastern plan ${Math.round(S.planE)}%)`,fx:()=>{S.result={kind:'east'}}});
+  a.push({l:'"Impossible, Majesty. The deployment cannot be changed."',s:'Execute the western plan through Belgium',fx:()=>{S.result={kind:'west'}}});
+  if(S.eastDropped||S.planE<40)a.push({l:'Try to improvise an eastern deployment',s:'Without a worked-out plan, 11,000 trains must be rescheduled by hand',fx:()=>{S.result={kind:'chaos'}}});return a}}
+};
+const TURN_EV={0:['intro'],1:['schlieffen'],2:['potsdam'],3:['quinq'],5:['agadir'],6:['congo'],7:['election'],8:['haldane'],9:['groener'],10:['balkan1'],11:['warcouncil'],12:['ost'],13:['threeyear'],14:['zabern'],15:['liman'],16:['karlsbad']};
+
+/* ---------- actions ---------- */
+function can(sp,m){return S.phase==='play'&&!S.queue.length&&S.sp>=sp&&S.credits>=(m||0)}
+function spend(sp,m){S.sp-=sp;S.credits-=(m||0)}
+const billWindow=()=>(S.turn%4===3||S.turn%4===0)&&!S.billYear;
+function partyYes(id,size,fund){const s=S.sup[id]+SIZES[size].m+FUNDS[fund].m[id];return clamp((s-30)/30,0,1)}
+function tally(size,fund){let y=0;for(const p of PARTIES)y+=Math.round(S.seats[p.id]*partyYes(p.id,size,fund));return y}
+const A={
+ rail(id){const p=PROJ.find(x=>x.id===id);if(!can(1,p.cost)||S.rail[id]||building().length>=S.railCap)return;spend(1,p.cost);S.rail[id]={left:p.time};log(`Work begins: ${p.name}.`)},
+ refineW(){if(!can(1))return;spend(1);S.planW+=12;log('Deployment Section revises the western plan.')},
+ refineE(){if(!can(1)||S.eastDropped)return;spend(1);S.planE+=12;log('The eastern deployment is brought up to date.')},
+ kspiel(){if(!can(1,4))return;spend(1,4);S.planW+=6;if(!S.eastDropped)S.planE+=6;const r=sim(true);log(r.transfer?'Staff ride, East Prussia: the umpires find the 8th Army cannot hold without reinforcement from the west.':'Staff ride: the right wing reaches the Somme on schedule. East Prussia holds.')},
+ liege(){if(!can(1)||S.planW<40||S.liege>=2)return;spend(1);S.liege++;log(S.liege===2?'Coup de main on Liège fully prepared: six brigades will rush the forts on day three.':'Ludendorff begins planning a surprise strike on the Liège forts.')},
+ nl(){if(!can(1))return;spend(1);S.nl=!S.nl;S.planW=Math.max(0,S.planW-10);log(S.nl?'The plan now marches through Dutch Limburg as well as Belgium.':'Dutch neutrality will be respected: Holland stays open as a trade "windpipe".')},
+ tt(){if(!can(1,3)||S.timetable>=4)return;spend(1,3);S.timetable++;log('Railway Section runs a mobilization timetable exercise.')},
+ cap(){if(!can(1,12)||S.railCap>=4)return;spend(1,12);S.railCap++;log('The Railway Section is enlarged.')},
+ dropE(){if(!can(1)||S.eastDropped)return;spend(1);S.eastDropped=true;S.planE=0;S.planW+=6;log('Aufmarsch II Ost is abandoned. There is now only one war plan.')},
+ lobby(id){if(!can(1,2))return;spend(1,2);S.sup[id]+=id==='S'?4:8;log(`Officers brief ${PARTIES.find(p=>p.id===id).n} deputies on the military situation.`)},
+ press(){if(!can(1,5))return;spend(1,5);S.sup.K+=4;S.sup.R+=4;S.sup.N+=4;S.sup.Z+=2;S.tension+=2;log('The Wehrverein press campaign warns of the Russian steamroller.')},
+ audience(){if(!can(1))return;spend(1);S.standing+=8;log('Audience with the Kaiser at the Neues Palais.')},
+ navy(){if(!can(1)||S.navyYear)return;spend(1);S.navyYear=true;S.standing-=10;S.naval-=8;if(S.navyBonus<6){S.navyBonus+=2;S.income+=2}log('You argue against the naval estimates. Tirpitz will not forgive it.')},
+ calm(){if(!can(1))return;spend(1);S.tension-=3;S.standing-=3;log('You quietly urge the Foreign Office toward moderation.')},
+ intel(){if(!can(1,3))return;spend(1,3);S.intel=4;log('Section IIIb confirms French strength and Russian mobilization times.')},
+ bill(){const{size,fund}=S.draft;if(!can(2)||!billWindow()||S.standing<30)return;spend(2);S.billYear=true;const y=tally(size,fund),z=SIZES[size];
+  if(y>=199){S.divs+=z.d;S.income+=z.inc;S.armsRace+=z.d;S.frDivs+=z.d*.35;if(size==='large')S.standing+=6;if(fund!=='cons')S.standing-=4;S.tension+=z.d/2;log(`ARMY BILL PASSED, ${y} to ${397-y}: +${z.d} divisions, financed by ${FUNDS[fund].n.toLowerCase()}. Paris takes note.`)}
+  else{S.standing-=8;log(`Army bill defeated, ${y} to ${397-y}. The Kaiser is displeased.`)}}
+};
+
+function endSeason(){
+  if(S.phase!=='play'||S.queue.length)return;
+  for(const p of PROJ){const r=S.rail[p.id];if(r&&r.left>0){r.left--;if(!r.left)log(`Completed: ${p.name}.`)}}
+  S.turn++;
+  if(S.turn>LAST_TURN){S.phase='crisis';S.queue=['c1','c2','c3','c4'];log('Summer 1914. The crisis begins.');save();render();return}
+  S.sp=3;S.credits+=S.income;
+  S.planW=Math.max(0,S.planW-(S.eastDropped?1:3));if(!S.eastDropped)S.planE=Math.max(0,S.planE-3);
+  S.standing-=1;S.naval+=1;
+  if(S.turn>=8)S.ruDays-=.4;
+  if(S.intel>0){S.intel--;if(!S.intel){S.nF=ri(-4,4);S.nR=ri(-3,3)}}
+  if(S.turn%4===0)S.navyYear=false;
+  if(S.turn%4===1)S.billYear=false;
+  if(S.standing<=10){S.result={kind:'dismissed'};S.phase='end';save();render();return}
+  S.queue.push(...(TURN_EV[S.turn]||[]));
+  save();render();
+}
+
+function choose(i){
+  const id=S.queue[0],ev=EV[id];const ch=typeof ev.ch==='function'?ev.ch():ev.ch;
+  ch[i].fx();S.queue.shift();
+  for(const k in S.sup)S.sup[k]=clamp(S.sup[k],0,100);
+  S.planW=clamp(S.planW,0,100);S.planE=clamp(S.planE,0,100);S.standing=clamp(S.standing,0,100);S.tension=clamp(S.tension,0,100);S.naval=clamp(S.naval,0,100);
+  if(S.result&&(S.result.kind!=='west'||!S.queue.length)){S.phase='end';S.queue=[]}
+  else if(S.phase==='crisis'&&!S.queue.length){S.phase='end'}
+  save();render();
+}
+
+/* ---------- rendering ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const poly=a=>a.map(([x,y])=>P(x,y).join(',')).join(' ');
+function renderMap(){
+  const base=BASE.map(([a,b])=>{const[p,q]=[P(...C[a]),P(...C[b])];return`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--grey)" stroke-width="2.5" opacity=".7"/>`}).join('');
+  const projs=PROJ.filter(p=>p.path.length).map(p=>{const st=done(p.id)?'done':S.rail[p.id]?'build':'none';
+    let shape;if(p.path.length===1){const[x,y]=P(...C[p.path[0]]);shape=v=>`<rect x="${x-16}" y="${y-16}" width="32" height="32" rx="4" fill="none" ${v}/>`}
+    else{const pts=p.path.map(n=>P(...C[n]).join(',')).join(' ');shape=v=>`<polyline points="${pts}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${v}/>`}
+    const vis=st==='done'?'stroke="var(--red)" stroke-width="7"':st==='build'?'stroke="var(--red)" stroke-width="6" stroke-dasharray="14 6" class="vis building"':'stroke="var(--red)" stroke-width="5" stroke-dasharray="8 8" opacity=".55"';
+    return`<g class="proj" data-p="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><title>${esc(p.name)}</title>${shape('class="hit"')}${shape(vis+(st==='build'?'':' class="vis"'))}</g>`}).join('');
+  const cities=Object.entries(C).map(([n,c])=>{const[x,y]=P(...c);const lab=LABEL.includes(n);const dx=['Aachen','St. Vith','Trier','Metz'].includes(n)?-10:10,anc=dx<0?'end':'start';return`<circle cx="${x}" cy="${y}" r="${n==='Berlin'?8:5}" fill="var(--ink)"/>${lab?`<text x="${x+dx}" y="${y-8}" font-size="${n==='Berlin'?26:20}" text-anchor="${anc}" font-weight="${n==='Berlin'?700:400}">${n}</text>`:''}`}).join('');
+  const lg=P(5.57,50.63),wd=westDays(),ed=eastDays(),pw=P(8.9,51.75),pe=P(15.3,53.5);
+  const fl=[['FRANCE',5.3,48.4],['BELGIUM',5.0,50.0],['NETHERLANDS',5.4,52.75],['RUSSIA',20.6,52.2],['AUSTRIA-HUNGARY',15.4,49.1],['SWITZERLAND',8.0,47.45],['DENMARK',9.6,55.75]].map(([t,a,b])=>{const[x,y]=P(a,b);return`<text class="fl" x="${x}" y="${y}" font-size="19" text-anchor="middle">${t}</text>`}).join('');
+  $('map').innerHTML=`<svg viewBox="0 0 1060 760" role="img" aria-label="Strategic railway map of the German Empire">
+  <rect width="1060" height="760" fill="var(--foreign)"/>
+  <polygon points="${poly(NSEA)}" fill="var(--sea)"/><polygon points="${poly(BSEA)}" fill="var(--sea)"/>
+  <polygon points="${poly(OUT)}" fill="var(--land)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+  ${fl}${base}
+  <g><circle cx="${lg[0]}" cy="${lg[1]}" r="20" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 5"/><circle cx="${lg[0]}" cy="${lg[1]}" r="5" fill="var(--ink)"/><text x="${lg[0]-24}" y="${lg[1]+6}" font-size="20" text-anchor="end">Liège${S.liege===2?' ✓':''}</text></g>
+  ${projs}${cities}
+  <g><rect x="${pw[0]-10}" y="${pw[1]-30}" width="196" height="64" rx="4" fill="var(--bg)" stroke="var(--blue2)" stroke-width="2"/><text x="${pw[0]}" y="${pw[1]-6}" font-size="17" style="stroke:none" fill="var(--mute)">West concentrated by</text><text x="${pw[0]}" y="${pw[1]+24}" font-size="26" font-weight="700" style="stroke:none">day ${wd.toFixed(1)}</text></g>
+  <g><rect x="${pe[0]-10}" y="${pe[1]-30}" width="196" height="64" rx="4" fill="var(--bg)" stroke="var(--blue2)" stroke-width="2"/><text x="${pe[0]}" y="${pe[1]-6}" font-size="17" style="stroke:none" fill="var(--mute)">East concentrated by</text><text x="${pe[0]}" y="${pe[1]+24}" font-size="26" font-weight="700" style="stroke:none">day ${ed.toFixed(1)}</text></g>
+  </svg>`;
+  $('map').querySelectorAll('.proj').forEach(g=>{const go=()=>{tab='rail';flashId=g.dataset.p;render();const el=document.querySelector(`[data-row="${flashId}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'})};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+function renderRace(){
+  const r=sim(true),max=50,pc=v=>clamp(v/max*100,0,100);
+  const margin=r.deadline-r.tParis;
+  const verdict=S.phase==='end'?'':r.score>=12?'Staff estimate: Paris falls before Russia can strike.':r.score>=-8?'Staff estimate: the right wing arrives exhausted. A decision in the West is doubtful.':'Staff estimate: the plan cannot work. The army would stall at the frontier.';
+  $('race').innerHTML=`<h2>The timetable: West against East</h2>
+  <div class="track">
+   <div class="seg" style="left:0;width:${pc(r.wd)}%;background:var(--blue2)"></div>
+   <div class="seg" style="left:${pc(r.wd)}%;width:${pc(r.ld)}%;background:var(--red)"></div>
+   <div class="seg" style="left:${pc(r.wd+r.ld)}%;width:${pc(r.march)}%;background:var(--grey);opacity:.75"></div>
+   <div class="mk top" style="left:${pc(r.tParis)}%;border-color:var(--ink)"><span style="color:var(--ink)">Before Paris, day ${r.tParis.toFixed(0)}</span></div>
+   <div class="mk bot" style="left:${pc(r.deadline)}%"><span>Russia decisive, day ${r.deadline.toFixed(0)}</span></div>
+  </div>
+  <div class="ticks">${[0,10,20,30,40,50].map(t=>`<span style="left:${t*2}%">${t}</span>`).join('')}</div>
+  <div class="keys"><span><i style="background:var(--blue2)"></i>Mobilization & concentration</span><span><i style="background:var(--red)"></i>Liège</span><span><i style="background:var(--grey)"></i>March through Belgium & France</span></div>
+  <p class="verdict"><b class="num">${margin>=0?'+':''}${margin.toFixed(1)} days</b> margin · <span class="num">${Math.round(r.west)}</span> German divisions west vs <span class="num">${Math.round(r.allied)}</span> Allied${S.intel>0?'':' (estimated)'} · Britain ${r.ukIn?'<b style="color:var(--red)">likely to intervene</b>':'may stay out'}${r.transfer?' · <b style="color:var(--red)">East Prussia will need two corps from the West</b>':''}<br>${verdict}</p>`;
+}
+function renderStats(){
+  const pips=Array.from({length:3},(_,i)=>`<span class="pip ${i<S.sp?'on':''}"></span>`).join('');
+  const m=(v,hot)=>`<div class="meter ${hot?'hot':''}"><i style="width:${clamp(v,0,100)}%"></i></div>`;
+  const fr=frShown(),ru=ruShown(),ex=S.intel>0;
+  $('stats').innerHTML=[
+   ['Staff work',`<span class="pips">${pips}</span>`],
+   ['Railway credits',`<span class="num">${S.credits}M</span> <small style="display:inline">+${S.income}/season</small>`],
+   ['Kaiser\'s favour',`<span class="num">${Math.round(S.standing)}</span>${m(S.standing)}`],
+   ['European tension',`<span class="num">${Math.round(S.tension)}</span>${m(S.tension,1)}`],
+   ['Naval race',`<span class="num">${Math.round(S.naval)}</span>${m(S.naval,1)}`],
+   ['German divisions',`<span class="num">${Math.round(S.divs)}</span>`],
+   [`French divisions ${ex?'':'(est.)'}`,`<span class="num">${ex?'':'≈'}${Math.round(fr)}</span>`],
+   [`Russia deploys in ${ex?'':'(est.)'}`,`<span class="num">${ex?'':'≈'}${ru.toFixed(1)} d</span>`]
+  ].map(([a,b])=>`<div class="stat"><small>${a}</small>${b}</div>`).join('');
+  $('date').textContent=S.phase==='play'?dateOf(S.turn):'Summer 1914';
+  $('endBtn').disabled=S.phase!=='play'||S.queue.length>0;
+  $('endBtn').textContent=S.turn===LAST_TURN?'Enter July 1914':'End season';
+}
+function btn(act,arg,label,ok,extra){return`<button class="btn small" data-a="${act}" ${arg?`data-arg="${arg}"`:''} ${ok?'':'disabled'} ${extra||''}>${label}</button>`}
+function renderPane(){
+  const T=[['rail','Railways'],['plan','War plans'],['reich','Reichstag'],['court','Court & intelligence']];
+  $('tabs').innerHTML=T.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${tab===k}" data-tab="${k}">${n}</button>`).join('');
+  let h='';
+  if(tab==='rail'){
+    const b=building().length;
+    h=`<p style="margin:0 0 6px;font-size:14px;color:var(--mute)">Building <b>${b}</b> of <b>${S.railCap}</b> projects at once. Each start costs 1 staff work plus credits. Days saved count once a project is finished.</p>`+
+    PROJ.map(p=>{const r=S.rail[p.id];const st=done(p.id)?'<span class="tag done">Completed</span>':r?`<span class="tag build">${r.left} season${r.left>1?'s':''} left</span>`:'';
+      const eff=[p.w?`West −${p.w} d`:'',p.e?`East −${p.e} d`:''].filter(Boolean).join(' · ');
+      return`<div class="row ${flashId===p.id?'flash':''}" data-row="${p.id}"><div><b>${p.name}</b>${st}<p>${p.d}</p><div class="meta"><span class="num">${eff}</span> · <span class="num">${p.cost}M</span> · ${p.time} seasons</div></div>${r?'':btn('rail',p.id,'Begin',can(1,p.cost)&&b<S.railCap)}</div>`}).join('')+
+    `<div class="row"><div><b>Timetable exercise</b><p>Drill line commandants on the mobilization schedule. Each drill: −0.25 days on both fronts (${S.timetable}/4 done).</p><div class="meta num">3M · 1 staff</div></div>${btn('tt','','Run',can(1,3)&&S.timetable<4)}</div>
+     <div class="row"><div><b>Enlarge the Railway Section</b><p>Build one more project at a time (now ${S.railCap}, maximum 4).</p><div class="meta num">12M · 1 staff</div></div>${btn('cap','','Enlarge',can(1,12)&&S.railCap<4)}</div>`;
+  }
+  if(tab==='plan'){
+    const pm=(v)=>`<div class="meter"><i style="width:${v}%"></i></div>`;
+    h=`<div class="plan"><h3 style="margin-top:0">Aufmarsch I West: readiness <span class="num">${Math.round(S.planW)}%</span></h3>${pm(S.planW)}<p style="font-size:14px;color:var(--mute);margin:6px 0">Seven armies wheel through Belgium${S.nl?' and Dutch Limburg':''}. Readiness shortens the march to Paris. It decays ${S.eastDropped?1:3} points a season.</p>${btn('refineW','','Revise western plan (+12)',can(1))}</div>
+    <div class="plan"><h3 style="margin-top:0">Aufmarsch II Ost: ${S.eastDropped?'<span style="color:var(--red)">abandoned</span>':`readiness <span class="num">${Math.round(S.planE)}%</span>`}</h3>${S.eastDropped?'':pm(S.planE)}<p style="font-size:14px;color:var(--mute);margin:6px 0">${S.eastDropped?'Germany now has one war plan only: whatever the cause, war begins in the West.':'Most of the army goes east and the West stands on the defensive. Needs at least 40% to be usable in a crisis.'}</p>${S.eastDropped?'':btn('refineE','','Revise eastern plan (+12)',can(1))+' '+btn('dropE','','Abandon it',can(1))}</div>
+    <div class="row"><div><b>Coup de main on Liège</b><p>Seize the ring of twelve forts before Belgium can man them. Needs a western plan at 40%+. Prepared: ${S.liege}/2.</p></div>${btn('liege','',S.liege>=2?'Ready':'Prepare',can(1)&&S.planW>=40&&S.liege<2)}</div>
+    <div class="row"><div><b>Route through the Netherlands</b><p>More room for the right wing and less dependence on Liège, but the Dutch fight and Britain becomes certain to enter. Currently: <b>${S.nl?'march through Holland':'respect Dutch neutrality'}</b>. Changing it costs 10 readiness.</p></div>${btn('nl','',S.nl?'Spare Holland':'Include Holland',can(1))}</div>
+    <div class="row"><div><b>Staff ride & war game</b><p>Both plans +6, and the umpires report on East Prussia.</p><div class="meta num">4M · 1 staff</div></div>${btn('kspiel','','Hold staff ride',can(1,4))}</div>`;
+  }
+  if(tab==='reich'){
+    const{size,fund}=S.draft,y=tally(size,fund);
+    h=`<div class="seatbar">${PARTIES.map(p=>`<div style="width:${S.seats[p.id]/3.97}%;background:${p.c}" title="${p.n}: ${S.seats[p.id]}"></div>`).join('')}</div>
+    <p style="font-size:13px;color:var(--mute);margin:0 0 6px">397 seats. A bill needs 199 votes.</p>`+
+    PARTIES.map(p=>{const f=partyYes(p.id,size,fund);return`<div class="row"><div><span class="sw" style="background:${p.c}"></span><b>${p.n}</b> <span class="num" style="color:var(--mute)">${S.seats[p.id]} seats</span><div class="meter"><i style="width:${S.sup[p.id]}%"></i></div><div class="meta">Support ${Math.round(S.sup[p.id])} · would vote yes on this draft: <span class="num">${Math.round(S.seats[p.id]*f)}</span></div></div>${btn('lobby',p.id,'Lobby',can(1,2))}</div>`}).join('')+
+    `<h3>Draft army bill</h3>
+    <div class="opts">${Object.entries(SIZES).map(([k,v])=>`<button class="opt" data-size="${k}" aria-pressed="${size===k}">${v.n}</button>`).join('')}</div>
+    <div class="opts">${Object.entries(FUNDS).map(([k,v])=>`<button class="opt" data-fund="${k}" aria-pressed="${fund===k}">${v.n}</button>`).join('')}</div>
+    <div class="tally"><i style="width:${y/3.97}%"></i><b></b></div>
+    <p style="margin:0 0 8px">Projected vote: <b class="num">${y}</b> yes, <span class="num">${397-y}</span> no. ${y>=199?'<b style="color:var(--good)">Would pass.</b>':'<b style="color:var(--red)">Would fail.</b>'}</p>
+    <p style="font-size:14px;color:var(--mute);margin:0 0 8px">${billWindow()?'The session is open (winter and spring, one bill a year).':S.billYear?'A bill has already been voted on this year.':'Bills can be introduced in winter or spring.'} Costs 2 staff work and needs the Kaiser's favour at 30+. Passing adds divisions and credits, but France and Russia will answer.</p>
+    ${btn('bill','','Introduce the bill',can(2)&&billWindow()&&S.standing>=30,'style="min-height:44px"')}
+    <div class="row" style="margin-top:8px"><div><b>Wehrverein press campaign</b><p>Right-wing parties +4, Centre +2. Tension +2.</p><div class="meta num">5M · 1 staff</div></div>${btn('press','','Launch',can(1,5))}</div>`;
+  }
+  if(tab==='court'){
+    h=[
+     ['audience','Audience with the Kaiser','Kaiser\'s favour +8. His favour drops by 1 every season, and below 10 you are relieved of command.','1 staff',can(1)],
+     ['navy','Oppose the naval estimates','Kaiser\'s favour −10, naval race −8, +2M credits a season (up to +6). Once a year.','1 staff',can(1)&&!S.navyYear],
+     ['calm','Urge moderation on the Foreign Office','Tension −3, Kaiser\'s favour −3. Lower tension keeps peace possible in a crisis.','1 staff',can(1)],
+     ['intel','Section IIIb intelligence','Exact French strength and Russian mobilization time for 4 seasons'+(S.intel>0?` (${S.intel} left)`:'')+'.','3M · 1 staff',can(1,3)]
+    ].map(([a,n,d,c,ok])=>`<div class="row"><div><b>${n}</b><p>${d}</p><div class="meta num">${c}</div></div>${btn(a,'','Do it',ok)}</div>`).join('')+
+    `<p class="note" style="margin-top:14px">Britain's entry depends on the naval race and on Belgian (or Dutch) neutrality. Above about 50 on the naval race, an attack through Belgium will bring Britain in.</p>`;
+  }
+  $('pane').innerHTML=h;
+}
+function renderModal(){
+  const ov=$('ov'),card=$('card');
+  if(S.phase==='end'){ov.hidden=false;card.className='card big';card.innerHTML=`<div class="in">${endText()}<div class="ch"><button id="again">Play again</button><button id="close">Look at the final situation</button></div></div>`;
+    $('again').onclick=()=>{S=newGame();save();render()};$('close').onclick=()=>{ov.hidden=true};return}
+  if(!S.queue.length){ov.hidden=true;return}
+  const ev=EV[S.queue[0]],text=typeof ev.text==='function'?ev.text():ev.text,ch=typeof ev.ch==='function'?ev.ch():ev.ch;
+  ov.hidden=false;card.className='card'+(S.queue[0]==='intro'?' big':'');
+  card.innerHTML=`<div class="in"><div class="when">${ev.when}</div><h2>${ev.title}</h2>${text.map(t=>`<p>${t}</p>`).join('')}<div class="ch">${ch.map((c,i)=>`<button data-c="${i}">${c.l}${c.s?`<small>${c.s}</small>`:''}</button>`).join('')}</div></div>`;
+  card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c));
+  const f=card.querySelector('button');f&&f.focus({preventScroll:true});card.scrollTop=0;
+}
+function endText(){
+  const k=S.result?S.result.kind:'west',r=sim(false);
+  const hist='<p class="note">What happened: Liège\'s forts held out until 16 August despite Ludendorff\'s coup. Concentration in the West was complete around day 17. Two corps left for East Prussia on 26 August. The right wing was stopped on the Marne on 9 September, and Moltke was relieved five days later. Four years of trench war followed.</p>';
+  const tbl=rows=>`<table class="res">${rows.map(([a,b])=>`<tr><td>${a}</td><td class="num">${b}</td></tr>`).join('')}</table>`;
+  if(k==='dismissed')return`<div class="when">${dateOf(S.turn)}</div><h2>Relieved of command</h2><p>The Kaiser has lost confidence in you. Your successor inherits your railways and your half-finished plans. You retire to your estate and read about the July crisis in the newspapers.</p>${hist}`;
+  if(k==='peace')return`<div class="when">August 1914</div><h2>The war that did not come</h2><p>The 48 hours held. Vienna occupied Belgrade, Russia stopped at partial mobilization, and a conference in London produced a humiliating but bloodless settlement. Your restraint, and a Europe not yet at boiling point, made the difference.</p><p>The arms race goes on. Russia's Great Programme will be complete in 1917, and your successors will have to plan against an army that mobilizes as fast as Germany's. Still, for now, the trains carry holidaymakers.</p>${tbl([['Restraint shown',S.restraint],['European tension',Math.round(S.tension)],['German divisions',Math.round(S.divs)]])}<p class="grade">Verdict: the best outcome, and the rarest.</p>${hist}`;
+  if(k==='chaos')return`<div class="when">August 1914</div><h2>Chaos on the railways</h2><p>The Railway Section tries to turn 11,000 trains around in a day. Corps arrive without their artillery and divisions without their horses. France mobilizes and Russia advances while the army is untangled. The army sorts itself out in late August, too late for any plan.</p><p>The lesson every General Staff drew: a mobilization plan cannot be improvised. That rigidity is exactly why July 1914 ran away from the diplomats.</p><p class="grade">Verdict: disaster on two fronts.</p>${hist}`;
+  if(k==='east'){const win=r.escore>=14;return`<div class="when">August 1914</div><h2>${win?'Victory in the East':'A war without Britain'}</h2><p>The army deploys against Russia on Aufmarsch II Ost. Belgium is untouched, so Britain stays neutral. France honours its alliance and attacks in Lorraine, ${done('lorr')||S.flags.leftWing?'and breaks itself on fortified German positions':'and gains some ground before the line holds'}.</p><p>${win?'German armies concentrate before the Russian armies are ready and win a run of battles in Poland. By spring 1915 Petersburg asks for terms. Without Britain or a French victory, a negotiated peace follows.':'The Russian armies are better prepared than hoped, and the war in Poland bogs down. But with Britain neutral and no blockade, Germany can fight on. The war is long, but not lost.'}</p>${tbl([['East concentration',`day ${eastDays().toFixed(1)}`],['Russian deployment',`${r.ru.toFixed(1)} days`],['Eastern plan readiness',`${Math.round(S.planE)}%`],['Britain','neutral'],['Staff score',r.escore.toFixed(1)]])}<p class="grade">Verdict: ${win?'a different and far better 1914.':'better than history, but no quick win.'}</p>${hist}`}
+  const tier=r.score>=12?0:r.score>=-8?1:2;
+  const title=['Paris falls','The Marne','Stalemate at the frontier'][tier];
+  const lie=S.liege>=2?'The coup de main takes Liège\'s forts on schedule.':S.liege===1?'The half-prepared coup on Liège stalls, and the heavy siege howitzers must be brought up.':'Without a prepared coup, Liège must be besieged and the right wing waits in the Maastricht corridor.';
+  const body=[`At midnight on 1 August the timetable starts. ${lie} ${S.nl?'Dutch troops resist in Limburg. ':''}${r.ukIn?'Britain declares war on 4 August and the BEF lands in France.':'Britain hesitates and stays out.'}${r.transfer?' Cossacks in East Prussia force you to send two corps east just as the right wing needs them most.':''}`,
+   ['The right wing arrives in time and outflanks the French armies north of Paris. The French government flees to Bordeaux and asks for an armistice in late September. Germany can turn east with time to spare.','The right wing reaches the Marne exhausted, with a gap between its armies. The French and British counterattack. The retreat to the Aisne begins, and so do four years of trenches.','The armies jam on the roads of Belgium. The French hold a line from Antwerp to Verdun before the German right wing can swing. The decisive battle never happens, and the Russians advance in the East.'][tier]];
+  return`<div class="when">August–September 1914</div><h2>${title}</h2>${body.map(t=>`<p>${t}</p>`).join('')}${tbl([['West concentrated by',`day ${r.wd.toFixed(1)}`],['Delay at Liège',`${r.ld} days`],['Before Paris',`day ${r.tParis.toFixed(1)}`],['Russian pressure decisive',`day ${r.deadline.toFixed(1)}`],['German divisions west',Math.round(r.west)],['Allied divisions',Math.round(r.allied)],['Britain',r.ukIn?'at war':'neutral'],['Staff score',r.score.toFixed(1)]])}<p class="grade">Verdict: ${['the Schlieffen dream made real, at least for now.','the historical outcome.','worse than history.'][tier]}</p>${hist}`;
+}
+function renderLog(){$('log').innerHTML=S.log.length?S.log.map(([d,t])=>`<li><span>${esc(d)}</span><span>${esc(t)}</span></li>`).join(''):'<li><span></span><span>No dispatches yet.</span></li>'}
+function render(){renderStats();renderMap();renderRace();renderPane();renderLog();renderModal();flashId=null}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
+  const a=e.target.closest('[data-a]');if(a&&!a.disabled){A[a.dataset.a](a.dataset.arg);save();render();return}
+  const sz=e.target.closest('[data-size]');if(sz){S.draft.size=sz.dataset.size;save();render();return}
+  const fd=e.target.closest('[data-fund]');if(fd){S.draft.fund=fd.dataset.fund;save();render();return}
+});
+$('endBtn').onclick=endSeason;
+$('newBtn').onclick=()=>{const ov=$('ov'),card=$('card');ov.hidden=false;card.className='card';card.innerHTML=`<div class="in"><h2>Start a new game?</h2><p>Your current campaign will be lost.</p><div class="ch"><button id="yes">Start over in Spring 1910</button><button id="no">Keep playing</button></div></div>`;$('yes').onclick=()=>{S=newGame();save();render()};$('no').onclick=()=>render()};
+function save(){try{localStorage.setItem('aufmarsch-v1',JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('aufmarsch-v1'));return s&&s.v===1?s:null}catch(e){return null}}
+function start(data){S=(data&&data.v===1)?data:(load()||newGame());render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
