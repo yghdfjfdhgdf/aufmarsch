@@ -17,3 +17,7 @@ Open `index.html` in any modern browser. No install or build step; your campaign
 - **Arms race:** every bill you pass makes France and Russia respond.
 - **Court & intelligence:** keep the Kaiser's favour, fight the Navy for money, and buy accurate intelligence.
 - **July 1914:** a chain of crisis decisions, ending with the Kaiser's question on 1 August: can the army march east instead? Six possible endings.
+
+## Licence
+
+[MIT](LICENSE)
